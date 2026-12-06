@@ -105,25 +105,21 @@ npm install
 
 ## 6. Environment Variable Setup
 
-Copy `.env.example` to `.env.local`:
+Non-sensitive public Sanity settings (`projectId`, `dataset`, `apiVersion`) are configured in `sanity/env.ts` so the site runs locally out of the box with `npm install && npm run dev`.
+
+`.env.local` contains **only sensitive server-only secrets**. Copy `.env.example` to `.env.local` when seeding or configuring private tokens/webhooks:
 
 ```bash
 cp .env.example .env.local
 ```
 
-Configure the variables:
-
 | Variable | Required | Visibility | Purpose |
 | --- | --- | --- | --- |
-| `NEXT_PUBLIC_SANITY_PROJECT_ID` | Yes | Public | Your Sanity project ID (e.g. `aaro7da5`) |
-| `NEXT_PUBLIC_SANITY_DATASET` | Yes | Public | Dataset name (default `production`) |
-| `NEXT_PUBLIC_SANITY_API_VERSION` | No | Public | GROQ API date version (default `2025-01-01`) |
-| `NEXT_PUBLIC_SITE_URL` | No | Public | Canonical site URL for Open Graph metadata |
-| `SANITY_API_READ_TOKEN` | No | Server-only | Needed only if your Sanity dataset is private |
 | `SANITY_API_WRITE_TOKEN` | For seeding | Server-only | Editor/Admin token used only by `npm run seed` |
-| `SANITY_REVALIDATE_SECRET` | Recommended | Server-only | Shared secret validating `POST /api/revalidate` webhooks |
+| `SANITY_API_READ_TOKEN` | Optional | Server-only | Needed only if your Sanity dataset is private |
+| `SANITY_REVALIDATE_SECRET` | Optional | Server-only | Shared secret validating `POST /api/revalidate` webhooks |
 
-> **Security:** Never commit `.env.local` or place write/secret tokens in `NEXT_PUBLIC_*` variables.
+> **Security:** Never commit `.env.local` or expose server-only tokens via `NEXT_PUBLIC_*` variables.
 
 ---
 
@@ -168,13 +164,11 @@ npm run start
 
 ## 10. Deployment (Vercel)
 
-1. Push the repository to GitHub/GitLab/Bitbucket.
+1. Push the repository to GitHub/GitLab/Bitbucket (`vercel.json` pins `"framework": "nextjs"`).
 2. Import the repository in **Vercel** (framework preset: **Next.js**).
-3. Add environment variables in Vercel Project Settings:
-   - `NEXT_PUBLIC_SANITY_PROJECT_ID`
-   - `NEXT_PUBLIC_SANITY_DATASET`
-   - `NEXT_PUBLIC_SANITY_API_VERSION`
-   - `NEXT_PUBLIC_SITE_URL` (your deployed `https://...vercel.app` URL)
-   - `SANITY_REVALIDATE_SECRET` (optional, recommended for instant webhook updates)
-4. Add your deployed Vercel URL to Sanity CORS origins (with credentials enabled) so `/studio` works in production.
+3. Optional server-only environment variables in Vercel Project Settings:
+   - `SANITY_REVALIDATE_SECRET` (recommended for instant webhook updates via `POST /api/revalidate`)
+   - `SANITY_API_READ_TOKEN` (only if your Sanity dataset is private)
+   - *(Do **not** add `SANITY_API_WRITE_TOKEN` to Vercel — it is for local seeding only.)*
+4. Add your deployed Vercel URL to Sanity CORS origins (with **Allow credentials** checked) so `/studio` works in production.
 5. Deploy!

@@ -2,19 +2,19 @@ import { createClient } from "@sanity/client";
 import dotenv from "dotenv";
 import fs from "node:fs";
 import path from "node:path";
+import {
+  sanityApiVersion,
+  sanityDataset,
+  sanityProjectId,
+} from "../sanity/env";
 
 dotenv.config({ path: ".env.local" });
 dotenv.config();
 
-const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID;
-const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || "production";
-const apiVersion = process.env.NEXT_PUBLIC_SANITY_API_VERSION || "2025-01-01";
+const projectId = sanityProjectId;
+const dataset = sanityDataset;
+const apiVersion = sanityApiVersion;
 const token = process.env.SANITY_API_WRITE_TOKEN;
-
-if (!projectId) {
-  console.error("Missing NEXT_PUBLIC_SANITY_PROJECT_ID in .env.local");
-  process.exit(1);
-}
 
 if (!token) {
   console.error(

@@ -7,7 +7,7 @@ An editorial film review website built with **Next.js (App Router)**, **React**,
 - **Figma-faithful Desktop & Mobile UI:** Warm editorial palette (`#f7f4ed` / `#fffcf6` / `#a33c32`) set in **Instrument Serif** and **Geist**.
 - **CMS-Driven Page Builder:** Pages (`home`, `films`) are composed in Sanity Studio from reusable blocks (`featuredEditorialBlock`, `filmDirectoryBlock`), supporting **Paginated Ticket Grid Cards**, **Auto-Looping Slider Cards**, and **Editorial List Directory**.
 - **Interactive Controls:** URL-synced **Genre**, **Release year**, and **Sort** filters, 18-film pagination (`1–6 of 18`), hover-pausing auto-looping slider reel, fractional star ratings (`Unrated` fallback), and **Show spoilers / Hide spoilers** toggles on reviews.
-- **Live Sanity CMS & Studio:** Embedded Sanity Studio at `/studio`, live GROQ fetching (`60s` ISR + `POST /api/revalidate` webhook), and an idempotent seed script (`18` films, `15` scored reviews, `4` critics, `5` genres).
+- **Live Sanity CMS & Studio:** Embedded Sanity Studio at `/studio`, live always-fresh GROQ fetching (`force-dynamic` + `POST /api/revalidate`), and an idempotent seed script (`18` films, `15` scored reviews, `4` critics, `5` genres).
 
 ## Tech Stack
 

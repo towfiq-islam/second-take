@@ -7,24 +7,16 @@ import { Masthead } from "@/components/layout/Masthead";
 import { ReviewsPanel } from "@/components/reviews/ReviewsPanel";
 import { FramedImage } from "@/components/shared/FramedImage";
 import {
-  getAllMovieSlugs,
   getMovieBySlug,
   getSiteSettings,
 } from "@/lib/sanity/fetchers";
 import { getOptimizedSanityImageUrl } from "@/lib/sanity/image";
 import { formatFilmMetadata } from "@/utils/films";
 
+export const dynamic = "force-dynamic";
+
 interface MovieDetailPageProps {
   params: Promise<{ slug: string }>;
-}
-
-export async function generateStaticParams() {
-  try {
-    const slugs = await getAllMovieSlugs();
-    return slugs.map((slug) => ({ slug }));
-  } catch {
-    return [];
-  }
 }
 
 export async function generateMetadata({

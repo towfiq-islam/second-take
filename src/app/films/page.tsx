@@ -11,6 +11,8 @@ import {
 } from "@/lib/sanity/fetchers";
 import type { PageSectionBlock } from "@/types/cms";
 
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata(): Promise<Metadata> {
   const [page, settings] = await Promise.all([
     getPageBySlug("films"),

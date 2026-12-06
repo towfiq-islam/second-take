@@ -75,7 +75,7 @@ function normalizeMovieSummary(raw: RawMovieSummary): MovieSummary {
   };
 }
 
-const DEFAULT_REVALIDATE_SECONDS = 60;
+const DEFAULT_REVALIDATE_SECONDS = 0;
 
 export async function getSiteSettings(): Promise<SiteSettings> {
   try {

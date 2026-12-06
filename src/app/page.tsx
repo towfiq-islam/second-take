@@ -12,6 +12,8 @@ import {
 import { getOptimizedSanityImageUrl } from "@/lib/sanity/image";
 import type { PageSectionBlock } from "@/types/cms";
 
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata(): Promise<Metadata> {
   const [page, settings] = await Promise.all([
     getPageBySlug("home"),

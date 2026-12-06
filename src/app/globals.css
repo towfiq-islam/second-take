@@ -83,6 +83,21 @@ body {
   );
 }
 
+/* Ensure all enabled interactive buttons and controls show a pointer cursor */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  a[href],
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [role="button"][aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
+
 /* Focus visibility for accessible keyboard navigation */
 a:focus-visible,
 button:focus-visible,

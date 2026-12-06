@@ -1,174 +1,58 @@
 # Second Take
 
-An editorial film review website built for the **LemonHive Full Stack Developer (Frontend-Focused)** technical assessment. Powered by **Next.js (App Router)**, **React**, **TypeScript**, **Tailwind CSS**, and **Sanity CMS** with reusable page-builder blocks.
+An editorial film review website built with **Next.js (App Router)**, **React**, **TypeScript**, **Tailwind CSS**, and **Sanity CMS**.
 
----
+## Features
 
-## 1. Project Overview
+- **Figma-faithful Desktop & Mobile UI:** Warm editorial palette (`#f7f4ed` / `#fffcf6` / `#a33c32`) set in **Instrument Serif** and **Geist**.
+- **CMS-Driven Page Builder:** Pages (`home`, `films`) are composed in Sanity Studio from reusable blocks (`featuredEditorialBlock`, `filmDirectoryBlock`), supporting **Paginated Ticket Grid Cards**, **Auto-Looping Slider Cards**, and **Editorial List Directory**.
+- **Interactive Controls:** URL-synced **Genre**, **Release year**, and **Sort** filters, 18-film pagination (`1–6 of 18`), hover-pausing auto-looping slider reel, fractional star ratings (`Unrated` fallback), and **Show spoilers / Hide spoilers** toggles on reviews.
+- **Live Sanity CMS & Studio:** Embedded Sanity Studio at `/studio`, live GROQ fetching (`60s` ISR + `POST /api/revalidate` webhook), and an idempotent seed script (`18` films, `15` scored reviews, `4` critics, `5` genres).
 
-**Second Take** translates the reference desktop (`1440px`) and mobile (`390px`) Figma designs into a warm, print-inspired film criticism experience:
+## Tech Stack
 
-- **Warm editorial palette & typography:** Parchment (`#f7f4ed`), cream paper (`#fffcf6`), sand mats (`#efeae0`), espresso ink (`#24211f`), stone borders (`#c9beb0`), and cinema crimson (`#a33c32`), set in **Instrument Serif** and **Geist**.
-- **CMS-driven Page Builder:** Pages (`home`, `films`) are composed in Sanity Studio from reusable blocks (`featuredEditorialBlock`, `filmDirectoryBlock`), allowing editors to reorder sections or switch directory presentation between **Paginated Ticket Grid Cards**, **Auto-Looping Slider Cards**, and **Editorial List Directory** without touching code.
-- **Structured film criticism:** Each film dynamically aggregates published critic reviews across three criterion dimensions (**Story**, **Performances**, **Visuals**), displays precision fractional star ratings (or **Unrated** when no scored reviews exist), and supports spoiler-protected analysis behind an accessible **Show spoilers / Hide spoilers** toggle.
+- **Frontend:** Next.js 16, React 19, TypeScript (strict), Tailwind CSS v4, Lucide React
+- **CMS:** Sanity v6, `next-sanity`, GROQ, `@sanity/image-url`, `@portabletext/react`
 
----
-
-## 2. Technology Stack
-
-| Layer | Technology |
-| --- | --- |
-| Framework | Next.js 16 (App Router, Server Components by default) |
-| UI & Language | React 19, TypeScript (strict mode + `noUncheckedIndexedAccess`) |
-| Styling & Icons | Tailwind CSS v4, Lucide React, `next/font/google` (`Instrument Serif`, `Geist`) |
-| Headless CMS | Sanity v6, Embedded Sanity Studio (`/studio`), `next-sanity`, GROQ, `@sanity/image-url`, `@portabletext/react` |
-| Deployment | Vercel + Sanity Hosted Content Lake |
-
----
-
-## 3. Implemented Features
-
-- **Shared Masthead:** Responsive sticky header (`72px` desktop / `64px` mobile) managed via Sanity `siteSettings`.
-- **Featured Editorial Split Block:** 12-column desktop split / mobile vertical stack with `EDITOR’S PICK` kicker, `16:10` framed still, metadata (`Year · Genre · Runtime`), fractional star rating, synopsis, and `Read reviews` CTA.
-- **Reusable Discover Films Directory Block (All 3 Figma Layouts):**
-  - **Grid Cards:** Chamfered 8px cinema ticket-stub cards (crimson featured highlight + cream bordered cards with perforation dots) and pagination (`Showing 1–6 of 18 films`).
-  - **Auto-Looping Slider Cards:** Smooth auto-looping horizontal reel (`Hover to pause` on desktop / `Use arrows to step` on mobile) with Prev/Next controls, pill slide indicators, and `prefers-reduced-motion` support.
-  - **Editorial List Directory:** Compact rows with framed stills, responsive typography (`Instrument Serif` on desktop, `Geist Medium` on mobile), and fractional stars or `Unrated`.
-- **Interactive Filtering & Sorting:** Genre, Release Year, and Sort (`Highest rated`, `Newest first`, `Oldest first`, `Title A–Z`) controls synced with URL search parameters for shareable views.
-- **Movie Detail Page (`/films/[slug]`):** `Back to films` link, framed `16:10` still, Reviews panel with aggregate star score and scored review count, critic review articles with **Story / Performances / Visuals** fractional ratings, Portable Text body, and interactive **Show spoilers / Hide spoilers** toggle.
-- **Embedded Sanity Studio (`/studio`):** Full CMS authoring interface with custom desk structure.
-- **Live CMS Revalidation (`/api/revalidate`):** Webhook route supporting `revalidateTag` and `revalidatePath` so published Sanity edits update the website immediately (with `60s` ISR fallback).
-- **Repeatable Seed Script (`npm run seed`):** Uploads 18 film stills to Sanity Assets and creates/updates 5 genres, 4 critics, 18 films, 15 scored reviews (leaving 3 films unrated to demonstrate the `Unrated` state), `siteSettings`, and `home` / `films` CMS pages.
-
----
-
-## 4. Project Structure
-
-```text
-.
-├── sanity/
-│   ├── env.ts                              # Sanity project/dataset/API version config
-│   ├── structure.ts                        # Custom Sanity Studio desk structure
-│   └── schemas/
-│       ├── index.ts
-│       ├── movie.ts                        # Film schema
-│       ├── review.ts                       # Criterion-scored review + spoilers schema
-│       ├── author.ts                       # Film critic schema
-│       ├── genre.ts                        # Genre taxonomy schema
-│       ├── page.ts                         # Dynamic Page Builder schema
-│       ├── siteSettings.ts                 # Global masthead & metadata singleton
-│       └── blocks/
-│           ├── featuredEditorialBlock.ts   # Reusable Editor's Pick block
-│           └── filmDirectoryBlock.ts       # Reusable Grid / Slider / List directory block
-├── scripts/
-│   └── seed-sanity.ts                      # Idempotent Sanity seed & image asset uploader
-├── src/
-│   ├── app/
-│   │   ├── layout.tsx                      # Google Fonts (Instrument Serif, Geist) & SEO metadata
-│   │   ├── globals.css                     # Design tokens & chamfered ticket clip paths
-│   │   ├── page.tsx                        # CMS-driven Homepage (/)
-│   │   ├── loading.tsx / not-found.tsx
-│   │   ├── films/
-│   │   │   ├── page.tsx                    # CMS-driven Films page (/films)
-│   │   │   └── [slug]/
-│   │   │       ├── page.tsx                # Movie Detail & Reviews page
-│   │   │       └── not-found.tsx
-│   │   ├── studio/[[...tool]]/             # Embedded Sanity Studio (/studio)
-│   │   └── api/revalidate/route.ts         # Sanity webhook on-demand revalidation
-│   ├── components/
-│   │   ├── blocks/                         # BlockRenderer, FeaturedEditorialBlock, FilmDirectoryBlock
-│   │   ├── layout/                         # Masthead, Container
-│   │   ├── movies/                         # FilmTicketCard, FilmListRow, FilmPagination, FilmSliderReel
-│   │   ├── reviews/                        # ReviewsPanel, ReviewArticle, SpoilerToggle
-│   │   └── shared/                         # StarRating, FramedImage, FilterSelect, EmptyState
-│   ├── lib/sanity/                         # client.ts, image.ts, queries.ts, fetchers.ts
-│   ├── types/cms.ts                        # Strict TypeScript interfaces
-│   └── utils/films.ts                      # Rating math, filtering, sorting, formatting
-├── public/images/films/                    # 18 film stills uploaded to Sanity Assets by seed script
-├── sanity.config.ts
-├── next.config.ts
-├── .env.example
-└── PROJECT_PLAN.md
-```
-
----
-
-## 5. Installation
+## Run Locally
 
 ```bash
-git clone <repository-url>
-cd assessment
 npm install
-```
-
----
-
-## 6. Environment Variable Setup
-
-Non-sensitive public Sanity settings (`projectId`, `dataset`, `apiVersion`) are configured in `sanity/env.ts` so the site runs locally out of the box with `npm install && npm run dev`.
-
-`.env.local` contains **only sensitive server-only secrets**. Copy `.env.example` to `.env.local` when seeding or configuring private tokens/webhooks:
-
-```bash
-cp .env.example .env.local
-```
-
-| Variable | Required | Visibility | Purpose |
-| --- | --- | --- | --- |
-| `SANITY_API_WRITE_TOKEN` | For seeding | Server-only | Editor/Admin token used only by `npm run seed` |
-| `SANITY_API_READ_TOKEN` | Optional | Server-only | Needed only if your Sanity dataset is private |
-| `SANITY_REVALIDATE_SECRET` | Optional | Server-only | Shared secret validating `POST /api/revalidate` webhooks |
-
-> **Security:** Never commit `.env.local` or expose server-only tokens via `NEXT_PUBLIC_*` variables.
-
----
-
-## 7. Sanity CMS Setup & Sample Content
-
-1. **CORS Origins:** In [Sanity Manage](https://www.sanity.io/manage) → Project → **API → CORS origins**, allow `http://localhost:3000` (and your Vercel domain) with credentials enabled so `/studio` works seamlessly.
-2. **Seed Sample Content (18 films, 15 reviews, 4 critics, 5 genres, CMS pages):**
-   - Create an **Editor** API token in Sanity Manage → **API → Tokens**, add it as `SANITY_API_WRITE_TOKEN` in `.env.local`, and run:
-     ```bash
-     npm run seed
-     ```
-3. **Edit Content Live:** Open `http://localhost:3000/studio` to edit films, publish new reviews, or change the **Home** page's `Discover films` block between **Grid Cards**, **Slider Cards**, and **Editorial List**.
-4. **Instant Webhook Revalidation (Optional for Vercel):**
-   - In Sanity Manage → **API → Webhooks**, create a webhook pointing to `https://<your-domain>/api/revalidate` on Create/Update/Delete with header `x-sanity-webhook-secret: <SANITY_REVALIDATE_SECRET>`.
-
----
-
-## 8. Local Development Commands
-
-```bash
-# Start Next.js dev server + Sanity Studio (/studio)
 npm run dev
-
-# Seed Sanity dataset with sample content
-npm run seed
-
-# Lint & TypeScript strict checks
-npm run lint
-npm run typecheck
 ```
 
----
+Open **`http://localhost:3000`** — public Sanity config (`sanity/env.ts`) is already wired to the seeded dataset, so the site runs out of the box without `.env` setup.
 
-## 9. Production Build Commands
+### Key Routes
+
+- `/` — Homepage (**Editor’s Pick** + paginated **Discover films** ticket grid; also supports `/?view=slider` and `/?view=list`)
+- `/films` — Auto-looping film reel + full editorial list directory
+- `/films/[slug]` — Film detail page with criterion scores (**Story**, **Performances**, **Visuals**) & spoiler toggle
+- `/studio` — Embedded Sanity Studio for live content & block editing
+
+## Environment Variables (Secrets Only)
+
+Only sensitive server-only secrets belong in `.env.local` (see `.env.example`):
+
+```env
+SANITY_API_WRITE_TOKEN=     # Required only to run `npm run seed`
+SANITY_API_READ_TOKEN=      # Optional (private Sanity datasets only)
+SANITY_REVALIDATE_SECRET=   # Optional (validates POST /api/revalidate webhooks)
+```
+
+## Scripts
 
 ```bash
-npm run build
-npm run start
+npm run dev        # Start local dev server & Sanity Studio
+npm run seed       # Upload stills & seed sample content into Sanity
+npm run lint       # Run ESLint
+npm run typecheck  # Run TypeScript strict check
+npm run build      # Create production build
+npm run start      # Run production server
 ```
 
----
+## Deploy to Vercel
 
-## 10. Deployment (Vercel)
-
-1. Push the repository to GitHub/GitLab/Bitbucket (`vercel.json` pins `"framework": "nextjs"`).
-2. Import the repository in **Vercel** (framework preset: **Next.js**).
-3. Optional server-only environment variables in Vercel Project Settings:
-   - `SANITY_REVALIDATE_SECRET` (recommended for instant webhook updates via `POST /api/revalidate`)
-   - `SANITY_API_READ_TOKEN` (only if your Sanity dataset is private)
-   - *(Do **not** add `SANITY_API_WRITE_TOKEN` to Vercel — it is for local seeding only.)*
-4. Add your deployed Vercel URL to Sanity CORS origins (with **Allow credentials** checked) so `/studio` works in production.
-5. Deploy!
+1. Import the repo in **Vercel** (`vercel.json` pins the **Next.js** framework preset).
+2. *(Optional)* Add `SANITY_REVALIDATE_SECRET` in Vercel Environment Variables and point a Sanity webhook to `https://<your-domain>/api/revalidate`.
+3. Add your Vercel URL to Sanity Manage → **API → CORS origins** (with **Allow credentials** checked) so `/studio` works in production.
